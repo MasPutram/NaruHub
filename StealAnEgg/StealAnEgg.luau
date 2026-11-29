@@ -31,7 +31,7 @@ end
 ------------------------------------------------------------
 -- Key Gate
 ------------------------------------------------------------
-local VERSION = "v3.10.2"
+local VERSION = "v3.11.0"
 local SERVER_BASE_URL = "https://naruhub.my.id"
 local function redactKey(value)
 	value = tostring(value or "")
@@ -673,6 +673,20 @@ section:AddToggle("AutoPlaceToggle", {
 		setHipPause("place", val)
 		if val then
 			autoPlaceTrigger = autoPlaceTrigger + 1
+		end
+	end,
+})
+
+local autoPlaceDivineEnabled = false
+local autoPlaceDivineTrigger = 0
+section:AddToggle("AutoPlaceDivineToggle", {
+	Title = "Place Egg Divine Only (terbesar → terkecil)",
+	Default = false,
+	Callback = function(val)
+		autoPlaceDivineEnabled = val
+		setHipPause("placeDivine", val)
+		if val then
+			autoPlaceDivineTrigger = autoPlaceDivineTrigger + 1
 		end
 	end,
 })
@@ -1770,11 +1784,15 @@ task.spawn(function()
 
 	local MAX_PLACE_PER_TOGGLE = 10
 
-	local function getUnplaced()
+	local function getUnplaced(divineOnly)
 		local records = getMyOwnedEggs()
 		local list = {}
 		for uid, rec in pairs(records) do
 			if rec.Placement == nil then
+				if divineOnly then
+					local rarity = getRarity(rec.AssetCategory)
+					if rarity ~= "Divine" then continue end
+				end
 				local rate = 0
 				pcall(function()
 					rate = AssetEarnings.RatePerSecond({
@@ -1787,8 +1805,10 @@ task.spawn(function()
 			end
 		end
 		table.sort(list, function(a, b) return a.rate > b.rate end)
-		while #list > MAX_PLACE_PER_TOGGLE do
-			table.remove(list)
+		if not divineOnly then
+			while #list > MAX_PLACE_PER_TOGGLE do
+				table.remove(list)
+			end
 		end
 		return list
 	end
@@ -1827,40 +1847,45 @@ task.spawn(function()
 		return anyPlaced
 	end
 
+	local function runPlacePass(divineOnly, toggleName, pauseKey)
+		pcall(function()
+			local myPlot = findMyPlot()
+			if not myPlot then return end
+			local unplaced = getUnplaced(divineOnly)
+			if #unplaced == 0 then return end
+			teleportToPlot(myPlot)
+			task.wait(1)
+			local ok = tryPlaceAll(buildGrid(), unplaced)
+			if not ok then
+				teleportToPlot(myPlot)
+				task.wait(2)
+				unplaced = getUnplaced(divineOnly)
+				if #unplaced > 0 then
+					tryPlaceAll(buildGrid(), unplaced)
+				end
+			end
+		end)
+		pcall(function()
+			local t = Fluent.Options and Fluent.Options[toggleName]
+			if t and t.SetValue then t:SetValue(false) end
+		end)
+	end
+
 	local lastConsumedTrigger = 0
+	local lastDivineTrigger = 0
 	while not Fluent.Unloaded and Fluent.GUI and Fluent.GUI.Parent do
 		task.wait(1)
 		if autoPlaceEnabled and autoPlaceTrigger > lastConsumedTrigger then
 			lastConsumedTrigger = autoPlaceTrigger
-			-- Let script HIP / other autoexec scripts settle first
 			task.wait(10)
 			if not autoPlaceEnabled then continue end
-			pcall(function()
-				local myPlot = findMyPlot()
-				if not myPlot then return end
-				local unplaced = getUnplaced()
-				if #unplaced == 0 then return end
-
-				-- HIP is already OFF via setHipPause("place", true) from toggle callback
-				teleportToPlot(myPlot)
-				task.wait(1)
-				local ok = tryPlaceAll(buildGrid(), unplaced)
-				if not ok then
-					teleportToPlot(myPlot)
-					task.wait(2)
-					unplaced = getUnplaced()
-					if #unplaced > 0 then
-						tryPlaceAll(buildGrid(), unplaced)
-					end
-				end
-
-				-- HIP re-enable is handled by setHipPause("place", false) when toggle turns off
-			end)
-			-- Auto turn OFF the toggle so UI matches the "done" state
-			pcall(function()
-				local t = Fluent.Options and Fluent.Options["AutoPlaceToggle"]
-				if t and t.SetValue then t:SetValue(false) end
-			end)
+			runPlacePass(false, "AutoPlaceToggle", "place")
+		end
+		if autoPlaceDivineEnabled and autoPlaceDivineTrigger > lastDivineTrigger then
+			lastDivineTrigger = autoPlaceDivineTrigger
+			task.wait(10)
+			if not autoPlaceDivineEnabled then continue end
+			runPlacePass(true, "AutoPlaceDivineToggle", "placeDivine")
 		end
 	end
 end)
@@ -1870,6 +1895,9 @@ task.spawn(function()
 	task.wait(1) -- let NaruUI restore config
 	if autoPlaceEnabled then
 		autoPlaceTrigger = autoPlaceTrigger + 1
+	end
+	if autoPlaceDivineEnabled then
+		autoPlaceDivineTrigger = autoPlaceDivineTrigger + 1
 	end
 end)
 
