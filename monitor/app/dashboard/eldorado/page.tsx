@@ -1535,7 +1535,7 @@ export default function EldoradoPage() {
                             </select>
                           </div>
                         </div>
-                        {item.offerType === "Account" && (
+                        {item.offerType === "Account" && (<>
                           <div className="edo-field-row" style={{ marginBottom: 8 }}>
                             <div className="edo-field" style={{ flex: 1 }}>
                               <label className="edo-label">Code Akun</label>
@@ -1571,7 +1571,7 @@ export default function EldoradoPage() {
                               }} /> No Warn Account
                             </label>
                           </div>
-                        )}
+                        </>)}
                         <div className="edo-field">
                           <label className="edo-label">Title</label>
                           <input
