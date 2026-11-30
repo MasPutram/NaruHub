@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
         const details: any = {
           offerTitle: item.title,
           description: item.description || "",
-          guaranteedDeliveryTime: "Instant",
+          guaranteedDeliveryTime: item.deliveryMethod === "Manual" ? "Manual" : "Instant",
           hasOriginalEmail: item.originalEmail === "Yes",
           pricing: {
             quantity: 1,
@@ -86,16 +86,18 @@ export async function POST(req: NextRequest) {
             tradeEnvironmentId: item.tradeEnvironmentId || null,
             offerAttributes: item.offerAttributes || [],
           },
-          accountDeliveryDetails: [{
-            id: null,
-            accountDetails: {
-              accountLogin: item.accLogin || "",
-              accountPassword: item.accPassword || "",
-            },
-            emailDetails,
-            mfaDetails,
-            additionalInfo: item.additionalInfo || null,
-          }],
+          ...(item.deliveryMethod !== "Manual" ? {
+            accountDeliveryDetails: [{
+              id: null,
+              accountDetails: {
+                accountLogin: item.accLogin || "",
+                accountPassword: item.accPassword || "",
+              },
+              emailDetails,
+              mfaDetails,
+              additionalInfo: item.additionalInfo || null,
+            }],
+          } : {}),
         };
         endpoint = "/api/flexibleOffers/account";
       } else {

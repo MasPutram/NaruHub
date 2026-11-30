@@ -55,6 +55,8 @@ interface NewItem {
   twoFaLogin?: string;
   twoFaPassword?: string;
   additionalInfo?: string;
+  banServer?: boolean;
+  warnAccount?: boolean;
 }
 
 const ELDORADO_CDN = "https://assetsdelivery.eldorado.gg/v7/_offers-v2_/";
@@ -131,7 +133,7 @@ function fmtGameRate(v: number | null | undefined): string {
   return fmtGameMoney(v) + "/s";
 }
 
-function buildAccountDescription(summary: any, detail: any): string {
+function buildAccountDescription(summary: any, detail: any, opts?: { banServer?: boolean; warnAccount?: boolean }): string {
   const lines: string[] = [];
   lines.push("PRODUCT DETAILS:");
   if (summary.speed != null) lines.push(`• Speed: ${fmtGameMoney(summary.speed).replace("$", "")}+ | Active Income: ${fmtGameRate(summary.incomeAktif)}`);
@@ -186,6 +188,12 @@ function buildAccountDescription(summary: any, detail: any): string {
   lines.push("• Phone/ID unverified");
   lines.push("• No Bonafide Hat");
   lines.push("• No active subscriptions or extra charges attached");
+  if (opts?.banServer || opts?.warnAccount) {
+    const flags: string[] = [];
+    if (opts.banServer) flags.push("Orignal Server");
+    if (opts.warnAccount) flags.push("Warn Account");
+    lines.push(`• No ${flags.join(" and ")}`);
+  }
   lines.push("");
   lines.push("Delivery via Account Gift (TCC)");
   lines.push("Fast & safe delivery");
@@ -669,7 +677,7 @@ export default function EldoradoPage() {
     finally { setEditSaving(false); }
   }
 
-  function buildAccountTitle(summary: any, detail: any): string {
+  function buildAccountTitle(summary: any, detail: any, opts?: { banServer?: boolean; warnAccount?: boolean }): string {
     const activePets = detail?.activePets || [];
     const backpackPets = detail?.allPets || [];
     const activeUids = new Set(activePets.map((p: any) => p.uid).filter(Boolean));
@@ -688,10 +696,16 @@ export default function EldoradoPage() {
     if (totalDivine > 0) parts.push(`${totalDivine} Divine`);
     if (summary.mutationToken) parts.push("Token Mutation");
     parts.push("Fresh Account");
+    if (opts?.banServer || opts?.warnAccount) {
+      const flags: string[] = [];
+      if (opts.banServer) flags.push("Orignal Server");
+      if (opts.warnAccount) flags.push("Warn Account");
+      parts.push(`No ${flags.join(" and ")}`);
+    }
     return parts.join(" | ");
   }
 
-  async function fetchCodeBg(idx: number, code: string) {
+  async function fetchCodeBg(idx: number, code: string, overrideOpts?: { banServer?: boolean; warnAccount?: boolean }) {
     if (!code.trim()) return;
     try {
       let summary = catalogAccounts.find((a: any) => a.sourceAccount === code);
@@ -705,8 +719,10 @@ export default function EldoradoPage() {
       const detRes = await fetch("/api/account-detail?account=" + encodeURIComponent(code));
       const detData = await detRes.json();
       const detail = detData.ok ? detData : summary.detail || null;
-      const desc = buildAccountDescription(summary, detail);
-      const title = buildAccountTitle(summary, detail);
+      const item = newItems[idx];
+      const bwOpts = overrideOpts || { banServer: item?.banServer, warnAccount: item?.warnAccount };
+      const desc = buildAccountDescription(summary, detail, bwOpts);
+      const title = buildAccountTitle(summary, detail, bwOpts);
 
       const catalogCost = summary.catalogPrice || 0;
       const autoPrice = catalogCost && usdIdr ? costIdrToUsd(catalogCost, usdIdr, margin) : 0;
@@ -1540,6 +1556,20 @@ export default function EldoradoPage() {
                                 ))}
                               </select>
                             </div>
+                          </div>
+                          <div className="edo-field-row" style={{ marginBottom: 8, gap: 16 }}>
+                            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--dim)", cursor: "pointer" }}>
+                              <input type="checkbox" checked={!!item.banServer} onChange={(e) => {
+                                updateItem(idx, "banServer", e.target.checked);
+                                if (item.codeBg) fetchCodeBg(idx, item.codeBg, { banServer: e.target.checked, warnAccount: item.warnAccount });
+                              }} /> No Original Server (Ban)
+                            </label>
+                            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--dim)", cursor: "pointer" }}>
+                              <input type="checkbox" checked={!!item.warnAccount} onChange={(e) => {
+                                updateItem(idx, "warnAccount", e.target.checked);
+                                if (item.codeBg) fetchCodeBg(idx, item.codeBg, { banServer: item.banServer, warnAccount: e.target.checked });
+                              }} /> No Warn Account
+                            </label>
                           </div>
                         )}
                         <div className="edo-field">
