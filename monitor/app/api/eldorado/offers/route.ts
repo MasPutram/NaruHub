@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
         const details: any = {
           offerTitle: item.title,
           description: item.description || "",
-          guaranteedDeliveryTime: item.deliveryMethod === "Manual" ? "Manual" : "Instant",
+          guaranteedDeliveryTime: item.deliveryMethod === "Manual" ? "Minute20" : "Instant",
           hasOriginalEmail: item.originalEmail === "Yes",
           pricing: {
             quantity: 1,
