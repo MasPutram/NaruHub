@@ -1891,7 +1891,7 @@ export default function CatalogPage() {
                 >
                   {a.sold ? "Poster Terjual" : "Generate Poster"}
                 </a>
-                {!a.sold && (
+                {!a.sold ? (
                   <>
                     <button
                       className="btn-sold"
@@ -1910,6 +1910,29 @@ export default function CatalogPage() {
                       Kembalikan
                     </button>
                   </>
+                ) : (
+                  <button
+                    className="btn-detail"
+                    onClick={async () => {
+                      if (!confirm("Kembalikan akun ini ke katalog?")) return;
+                      try {
+                        const res = await fetch("/api/unsold", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ account: a.sourceAccount }),
+                        });
+                        const body = await res.json();
+                        if (res.ok && body.ok) {
+                          setSoldAccounts((prev) => prev.filter((s) => s.sourceAccount !== a.sourceAccount));
+                          setAccounts((prev) => [...prev, { ...a, sold: false, soldPrice: 0, soldAt: undefined }]);
+                        } else {
+                          alert("Gagal: " + (body.error || "unknown"));
+                        }
+                      } catch (e: any) { alert("Gagal: " + e.message); }
+                    }}
+                  >
+                    Kembalikan ke Katalog
+                  </button>
                 )}
               </div>
               {actionMsg[a.sourceAccount] && (
