@@ -628,6 +628,7 @@ export default function EldoradoPage() {
           details: {
             offerTitle: editData.title,
             description: editData.description || "",
+            guaranteedDeliveryTime: editData.deliveryTime || "Instant",
             hasOriginalEmail: false,
             pricing: {
               quantity: 1,
