@@ -12,25 +12,37 @@ export async function GET(req: NextRequest) {
     const size = searchParams.get("size") || "50";
     const category = searchParams.get("category") || "";
 
-    let res: Response;
     if (category === "Account") {
-      res = await eldoradoFetch(
+      const res = await eldoradoFetch(
         `/api/flexibleOffers/me/search?pageIndex=${page}&pageSize=${size}&category=Account`
       );
-    } else {
-      const categoryParam = category ? `&category=${encodeURIComponent(category)}` : "";
-      res = await eldoradoFetch(
-        `/api/v1/item-management/me/offers/me/search?pageIndex=${page}&pageSize=${size}${categoryParam}`
+      if (!res.ok) {
+        const text = await res.text();
+        return NextResponse.json({ error: text }, { status: res.status });
+      }
+      return NextResponse.json(await res.json());
+    }
+
+    if (category) {
+      const res = await eldoradoFetch(
+        `/api/v1/item-management/me/offers/me/search?pageIndex=${page}&pageSize=${size}&category=${encodeURIComponent(category)}`
       );
+      if (!res.ok) {
+        const text = await res.text();
+        return NextResponse.json({ error: text }, { status: res.status });
+      }
+      return NextResponse.json(await res.json());
     }
 
-    if (!res.ok) {
-      const text = await res.text();
-      return NextResponse.json({ error: text }, { status: res.status });
-    }
-
-    const data = await res.json();
-    return NextResponse.json(data);
+    // "Semua" — fetch both Account and Item, merge
+    const [accRes, itemRes] = await Promise.all([
+      eldoradoFetch(`/api/flexibleOffers/me/search?pageIndex=${page}&pageSize=${size}&category=Account`),
+      eldoradoFetch(`/api/v1/item-management/me/offers/me/search?pageIndex=${page}&pageSize=${size}`),
+    ]);
+    const accData = accRes.ok ? await accRes.json() : { items: [] };
+    const itemData = itemRes.ok ? await itemRes.json() : { items: [] };
+    const merged = [...(accData.items || accData.results || []), ...(itemData.items || itemData.results || [])];
+    return NextResponse.json({ items: merged });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });
   }
