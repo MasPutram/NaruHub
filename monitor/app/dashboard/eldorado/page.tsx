@@ -616,6 +616,9 @@ export default function EldoradoPage() {
       minQuantity: offer.minQuantity || 1,
       deliveryTime: offer.guaranteedDeliveryTime || "Minute20",
       isAccount: offer.category === "Account",
+      originalServer: false,
+      banServer: false,
+      warnAccount: false,
       costIdr: costMap[offer.id] || "",
       mainOfferImage: offer.mainOfferImage ? {
         smallImage: offer.mainOfferImage.smallImage || "",
@@ -623,6 +626,27 @@ export default function EldoradoPage() {
         originalSizeImage: (offer as any).mainOfferImage?.originalSizeImage || "",
       } : undefined,
     });
+  }
+
+  async function regenEditTitleDesc(opts: { originalServer?: boolean; banServer?: boolean; warnAccount?: boolean }) {
+    if (!editId || !editData?.isAccount) return;
+    const username = accountMap[editId];
+    if (!username) return;
+    try {
+      let summary = catalogAccounts.find((a: any) => a.sourceAccount === username);
+      if (!summary) {
+        const catRes = await fetch("/api/catalog-accounts");
+        const catData = await catRes.json();
+        summary = (catData.accounts || []).find((a: any) => a.sourceAccount === username);
+      }
+      if (!summary) return;
+      const detRes = await fetch("/api/account-detail?account=" + encodeURIComponent(username));
+      const detData = await detRes.json();
+      const detail = detData.ok ? detData : null;
+      const title = buildAccountTitle(summary, detail, opts);
+      const desc = buildAccountDescription(summary, detail, opts);
+      setEditData((prev: any) => prev ? { ...prev, title, description: desc } : prev);
+    } catch {}
   }
 
   async function saveEdit() {
@@ -1214,6 +1238,33 @@ export default function EldoradoPage() {
                                   <label className="edo-label">Description</label>
                                   <textarea className="edo-input edo-textarea" rows={3} value={editData.description} onChange={(e) => setEditData({ ...editData, description: e.target.value })} />
                                 </div>
+                                {editData.isAccount && (
+                                  <div className="edo-field-row" style={{ marginBottom: 8, gap: 16 }}>
+                                    <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--dim)", cursor: "pointer" }}>
+                                      <input type="checkbox" checked={!!editData.originalServer} onChange={(e) => {
+                                        const val = e.target.checked;
+                                        const next = { ...editData, originalServer: val, banServer: val ? false : editData.banServer };
+                                        setEditData(next);
+                                        regenEditTitleDesc({ originalServer: val, banServer: val ? false : editData.banServer, warnAccount: editData.warnAccount });
+                                      }} /> Original Server
+                                    </label>
+                                    <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--dim)", cursor: "pointer" }}>
+                                      <input type="checkbox" checked={!!editData.banServer} onChange={(e) => {
+                                        const val = e.target.checked;
+                                        const next = { ...editData, banServer: val, originalServer: val ? false : editData.originalServer };
+                                        setEditData(next);
+                                        regenEditTitleDesc({ originalServer: val ? false : editData.originalServer, banServer: val, warnAccount: editData.warnAccount });
+                                      }} /> Blacklist Server (Ban)
+                                    </label>
+                                    <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--dim)", cursor: "pointer" }}>
+                                      <input type="checkbox" checked={!!editData.warnAccount} onChange={(e) => {
+                                        const val = e.target.checked;
+                                        setEditData({ ...editData, warnAccount: val });
+                                        regenEditTitleDesc({ originalServer: editData.originalServer, banServer: editData.banServer, warnAccount: val });
+                                      }} /> Warn Account
+                                    </label>
+                                  </div>
+                                )}
                                 <div className="edo-field-row">
                                   <div className="edo-field">
                                     <label className="edo-label">Harga Beli (IDR)</label>
