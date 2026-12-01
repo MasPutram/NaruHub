@@ -216,12 +216,12 @@ function fmtCompactNum(v: number | null | undefined): string {
   if (v == null) return "-";
   const n = Number(v);
   const abs = Math.abs(n);
-  if (abs >= 1e18) return (n / 1e18).toFixed(1) + "Qi+";
-  if (abs >= 1e15) return (n / 1e15).toFixed(1) + "Qa+";
-  if (abs >= 1e12) return (n / 1e12).toFixed(1) + "T+";
-  if (abs >= 1e9) return (n / 1e9).toFixed(1) + "B+";
-  if (abs >= 1e6) return (n / 1e6).toFixed(1) + "M+";
-  if (abs >= 1e3) return (n / 1e3).toFixed(1) + "K+";
+  if (abs >= 1e18) return (n / 1e18).toFixed(2) + "Qi+";
+  if (abs >= 1e15) return (n / 1e15).toFixed(2) + "Qa+";
+  if (abs >= 1e12) return (n / 1e12).toFixed(2) + "T+";
+  if (abs >= 1e9) return (n / 1e9).toFixed(2) + "B+";
+  if (abs >= 1e6) return (n / 1e6).toFixed(2) + "M+";
+  if (abs >= 1e3) return (n / 1e3).toFixed(2) + "K+";
   return n.toLocaleString("en-US");
 }
 
