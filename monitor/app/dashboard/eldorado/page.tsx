@@ -55,6 +55,7 @@ interface NewItem {
   twoFaLogin?: string;
   twoFaPassword?: string;
   additionalInfo?: string;
+  originalServer?: boolean;
   banServer?: boolean;
   warnAccount?: boolean;
 }
@@ -138,7 +139,7 @@ function fmtGameRate(v: number | null | undefined): string {
   return fmtGameMoney(v) + "/s";
 }
 
-function buildAccountDescription(summary: any, detail: any, opts?: { banServer?: boolean; warnAccount?: boolean }): string {
+function buildAccountDescription(summary: any, detail: any, opts?: { originalServer?: boolean; banServer?: boolean; warnAccount?: boolean }): string {
   const lines: string[] = [];
   lines.push("PRODUCT DETAILS:");
   if (summary.speed != null) lines.push(`• Speed: ${fmtGameMoney(summary.speed).replace("$", "")}+ | Active Income: ${fmtGameRate(summary.incomeAktif)}`);
@@ -201,11 +202,15 @@ function buildAccountDescription(summary: any, detail: any, opts?: { banServer?:
   lines.push("• Phone/ID unverified");
   lines.push("• No Bonafide Hat");
   lines.push("• No active subscriptions or extra charges attached");
-  if (opts?.banServer || opts?.warnAccount) {
-    const flags: string[] = [];
-    if (opts.banServer) flags.push("Orignal Server");
-    if (opts.warnAccount) flags.push("Warn Account");
-    lines.push(`• No ${flags.join(" and ")}`);
+  if (opts?.banServer) {
+    lines.push("• Blacklist Server (No Original Server)");
+  } else if (opts?.originalServer) {
+    lines.push("• Original Server");
+  }
+  if (opts?.warnAccount) {
+    lines.push("• Warn Account");
+  } else if (opts?.originalServer || opts?.banServer) {
+    lines.push("• Safe Account (No Warn)");
   }
   lines.push("");
   lines.push("Delivery via Account Gift (TCC)");
@@ -709,7 +714,7 @@ export default function EldoradoPage() {
     finally { setEditSaving(false); }
   }
 
-  function buildAccountTitle(summary: any, detail: any, opts?: { banServer?: boolean; warnAccount?: boolean }): string {
+  function buildAccountTitle(summary: any, detail: any, opts?: { originalServer?: boolean; banServer?: boolean; warnAccount?: boolean }): string {
     const activePets = detail?.activePets || [];
     const backpackPets = detail?.allPets || [];
     const activeUids = new Set(activePets.map((p: any) => p.uid).filter(Boolean));
@@ -721,24 +726,29 @@ export default function EldoradoPage() {
     const divineEggs = [...backpackEggs, ...growingEggs].filter((e: any) => (e.rarity || "").toLowerCase() === "divine");
     const totalDivine = divinePets.length + divineEggs.length;
     const rarity = topPet ? (topPet.rarity || "") : "";
-    const parts: string[] = ["[CHEAP]"];
+    const prefix = opts?.banServer ? "[BLACKLIST SERVER]" : (opts?.originalServer ? "[ORIGINAL SERVER]" : "[CHEAP]");
+    const parts: string[] = [prefix];
     if (topPet) parts.push(`Main Pet ${rarity} ${fmtGameRate(topPet.rate)}`);
     if (summary.speed != null) parts.push(`Speed ${fmtGameMoney(summary.speed).replace("$", "")}+`);
     if (summary.incomeAktif != null) parts.push(`Income Aktif ${fmtGameRate(summary.incomeAktif)}`);
     if (totalDivine > 0) parts.push(`${totalDivine} Divine`);
-    const hasTokens = (summary.allMutationTokens && typeof summary.allMutationTokens === "object" && Object.values(summary.allMutationTokens as Record<string, number>).some((v: number) => v > 0)) || summary.mutationToken;
-    if (hasTokens) parts.push("Token Mutation");
-    parts.push("Fresh Account");
-    if (opts?.banServer || opts?.warnAccount) {
-      const flags: string[] = [];
-      if (opts.banServer) flags.push("Orignal Server");
-      if (opts.warnAccount) flags.push("Warn Account");
-      parts.push(`No ${flags.join(" and ")}`);
+    let tokenTypeCount = 0;
+    const amt = summary.allMutationTokens as Record<string, number> | null | undefined;
+    if (amt && typeof amt === "object") {
+      tokenTypeCount = Object.values(amt).filter((v: number) => v > 0).length;
+    } else {
+      if (summary.mutationToken) tokenTypeCount++;
+      if (summary.nitroToken) tokenTypeCount++;
+      if (summary.spectralToken) tokenTypeCount++;
+      if (summary.alienToken) tokenTypeCount++;
     }
+    if (tokenTypeCount > 0) parts.push(`${tokenTypeCount} Token Mutation`);
+    const suffix = opts?.warnAccount ? "Warn Account" : (opts?.originalServer || opts?.banServer ? "Safe Account" : "Fresh Account");
+    parts.push(suffix);
     return parts.join(" | ");
   }
 
-  async function fetchCodeBg(idx: number, code: string, overrideOpts?: { banServer?: boolean; warnAccount?: boolean }) {
+  async function fetchCodeBg(idx: number, code: string, overrideOpts?: { originalServer?: boolean; banServer?: boolean; warnAccount?: boolean }) {
     if (!code.trim()) return;
     try {
       let summary = catalogAccounts.find((a: any) => a.sourceAccount === code);
@@ -753,7 +763,7 @@ export default function EldoradoPage() {
       const detData = await detRes.json();
       const detail = detData.ok ? detData : summary.detail || null;
       const item = newItems[idx];
-      const bwOpts = overrideOpts || { banServer: item?.banServer, warnAccount: item?.warnAccount };
+      const bwOpts = overrideOpts || { originalServer: item?.originalServer, banServer: item?.banServer, warnAccount: item?.warnAccount };
       const desc = buildAccountDescription(summary, detail, bwOpts);
       const title = buildAccountTitle(summary, detail, bwOpts);
 
@@ -1616,16 +1626,26 @@ export default function EldoradoPage() {
                           </div>
                           <div className="edo-field-row" style={{ marginBottom: 8, gap: 16 }}>
                             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--dim)", cursor: "pointer" }}>
+                              <input type="checkbox" checked={!!item.originalServer} onChange={(e) => {
+                                const val = e.target.checked;
+                                updateItem(idx, "originalServer", val);
+                                if (val) updateItem(idx, "banServer", false);
+                                if (item.codeBg) fetchCodeBg(idx, item.codeBg, { originalServer: val, banServer: val ? false : item.banServer, warnAccount: item.warnAccount });
+                              }} /> Original Server
+                            </label>
+                            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--dim)", cursor: "pointer" }}>
                               <input type="checkbox" checked={!!item.banServer} onChange={(e) => {
-                                updateItem(idx, "banServer", e.target.checked);
-                                if (item.codeBg) fetchCodeBg(idx, item.codeBg, { banServer: e.target.checked, warnAccount: item.warnAccount });
-                              }} /> No Original Server (Ban)
+                                const val = e.target.checked;
+                                updateItem(idx, "banServer", val);
+                                if (val) updateItem(idx, "originalServer", false);
+                                if (item.codeBg) fetchCodeBg(idx, item.codeBg, { originalServer: val ? false : item.originalServer, banServer: val, warnAccount: item.warnAccount });
+                              }} /> Blacklist Server (Ban)
                             </label>
                             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--dim)", cursor: "pointer" }}>
                               <input type="checkbox" checked={!!item.warnAccount} onChange={(e) => {
                                 updateItem(idx, "warnAccount", e.target.checked);
-                                if (item.codeBg) fetchCodeBg(idx, item.codeBg, { banServer: item.banServer, warnAccount: e.target.checked });
-                              }} /> No Warn Account
+                                if (item.codeBg) fetchCodeBg(idx, item.codeBg, { originalServer: item.originalServer, banServer: item.banServer, warnAccount: e.target.checked });
+                              }} /> Warn Account
                             </label>
                           </div>
                         </>)}
