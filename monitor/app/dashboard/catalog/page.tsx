@@ -1199,6 +1199,18 @@ export default function CatalogPage() {
         .cc-stat.cc-darkmatter { background: linear-gradient(135deg, #1e1b4b, #312e81); border-radius: 8px; padding: 5px 8px; }
         .cc-stat.cc-darkmatter .cslabel { color: #fff; }
         .cc-stat.cc-darkmatter .csval { color: #fff; font-weight: 800; }
+        .cc-stat.cc-arctic { background: linear-gradient(135deg, #0c4a6e, #0ea5e9); border-radius: 8px; padding: 5px 8px; }
+        .cc-stat.cc-arctic .cslabel { color: #fff; } .cc-stat.cc-arctic .csval { color: #fff; font-weight: 800; }
+        .cc-stat.cc-aurora { background: linear-gradient(135deg, #064e3b, #10b981); border-radius: 8px; padding: 5px 8px; }
+        .cc-stat.cc-aurora .cslabel { color: #fff; } .cc-stat.cc-aurora .csval { color: #fff; font-weight: 800; }
+        .cc-stat.cc-maple { background: linear-gradient(135deg, #78350f, #f59e0b); border-radius: 8px; padding: 5px 8px; }
+        .cc-stat.cc-maple .cslabel { color: #fff; } .cc-stat.cc-maple .csval { color: #fff; font-weight: 800; }
+        .cc-stat.cc-frostbite { background: linear-gradient(135deg, #164e63, #22d3ee); border-radius: 8px; padding: 5px 8px; }
+        .cc-stat.cc-frostbite .cslabel { color: #fff; } .cc-stat.cc-frostbite .csval { color: #fff; font-weight: 800; }
+        .cc-stat.cc-greatbloom { background: linear-gradient(135deg, #701a75, #d946ef); border-radius: 8px; padding: 5px 8px; }
+        .cc-stat.cc-greatbloom .cslabel { color: #fff; } .cc-stat.cc-greatbloom .csval { color: #fff; font-weight: 800; }
+        .cc-stat.cc-blacklisted { background: linear-gradient(135deg, #450a0a, #991b1b); border-radius: 8px; padding: 5px 8px; }
+        .cc-stat.cc-blacklisted .cslabel { color: #fff; } .cc-stat.cc-blacklisted .csval { color: #fff; font-weight: 800; }
         .cc-stat.cc-dynamic { background: linear-gradient(135deg, #475569, #94a3b8); border-radius: 8px; padding: 5px 8px; }
         .cc-stat.cc-dynamic .cslabel { color: #fff; }
         .cc-stat.cc-dynamic .csval { color: #fff; font-weight: 800; }
@@ -1822,8 +1834,8 @@ export default function CatalogPage() {
                   const tokens = a.allMutationTokens;
                   if (!tokens) return null;
                   return Object.entries(tokens).filter(([k, v]) => !known.has(k) && v > 0).map(([k, v]) => (
-                    <div key={k} className={`cc-stat ${k === "DarkMatter" ? "cc-darkmatter" : "cc-dynamic"}`}>
-                      <div className="cslabel">{k === "DarkMatter" ? "\u{1F311}" : "✨"} {k.toUpperCase()} TOKEN</div>
+                    <div key={k} className={`cc-stat ${({"DarkMatter":"cc-darkmatter","Arctic":"cc-arctic","Aurora":"cc-aurora","Maple":"cc-maple","Frostbite":"cc-frostbite","Greatbloom":"cc-greatbloom","Blacklisted":"cc-blacklisted"} as Record<string,string>)[k] || "cc-dynamic"}`}>
+                      <div className="cslabel">{({"DarkMatter":"\u{1F311}","Arctic":"\u{2744}\u{FE0F}","Aurora":"\u{1F30C}","Maple":"\u{1F341}","Frostbite":"\u{1F9CA}","Greatbloom":"\u{1F338}","Blacklisted":"\u{1F6AB}"} as Record<string,string>)[k] || "\u{2728}"} {k.toUpperCase()} TOKEN</div>
                       <div className="csval">{v}</div>
                     </div>
                   ));
@@ -2582,7 +2594,7 @@ export default function CatalogPage() {
                       const tokens = acc.allMutationTokens;
                       if (!tokens) return null;
                       return Object.entries(tokens).filter(([k, v]) => !known.has(k) && v > 0).map(([k, v]) => (
-                        <div key={k} className="dms"><div className="dms-label">{k.toUpperCase()} TOKEN</div><div className="dms-val" style={{ color: k === "DarkMatter" ? "#6366f1" : "#94a3b8" }}>{v}</div></div>
+                        <div key={k} className="dms"><div className="dms-label">{k.toUpperCase()} TOKEN</div><div className="dms-val" style={{ color: ({"DarkMatter":"#6366f1","Arctic":"#0ea5e9","Aurora":"#10b981","Maple":"#f59e0b","Frostbite":"#22d3ee","Greatbloom":"#d946ef","Blacklisted":"#ef4444"} as Record<string,string>)[k] || "#94a3b8" }}>{v}</div></div>
                       ));
                     })()}
                     {acc.trail && <div className="dms"><div className="dms-label">TRAIL</div><div className="dms-val" style={{ color: "var(--accent2)" }}>{acc.trail}</div></div>}

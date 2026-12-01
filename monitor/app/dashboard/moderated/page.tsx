@@ -526,6 +526,18 @@ function ModeratedPageInner() {
         .st.darkmatter { background: linear-gradient(135deg, #1e1b4b, #312e81); border-radius: 8px; padding: 5px 10px; }
         .st.darkmatter .sl { color: #fff; }
         .st.darkmatter .sv { color: #fff; font-size: 18px; }
+        .st.tok-arctic { background: linear-gradient(135deg, #0c4a6e, #0ea5e9); border-radius: 8px; padding: 5px 10px; }
+        .st.tok-arctic .sl { color: #fff; } .st.tok-arctic .sv { color: #fff; font-size: 18px; }
+        .st.tok-aurora { background: linear-gradient(135deg, #064e3b, #10b981); border-radius: 8px; padding: 5px 10px; }
+        .st.tok-aurora .sl { color: #fff; } .st.tok-aurora .sv { color: #fff; font-size: 18px; }
+        .st.tok-maple { background: linear-gradient(135deg, #78350f, #f59e0b); border-radius: 8px; padding: 5px 10px; }
+        .st.tok-maple .sl { color: #fff; } .st.tok-maple .sv { color: #fff; font-size: 18px; }
+        .st.tok-frostbite { background: linear-gradient(135deg, #164e63, #22d3ee); border-radius: 8px; padding: 5px 10px; }
+        .st.tok-frostbite .sl { color: #fff; } .st.tok-frostbite .sv { color: #fff; font-size: 18px; }
+        .st.tok-greatbloom { background: linear-gradient(135deg, #701a75, #d946ef); border-radius: 8px; padding: 5px 10px; }
+        .st.tok-greatbloom .sl { color: #fff; } .st.tok-greatbloom .sv { color: #fff; font-size: 18px; }
+        .st.tok-blacklisted { background: linear-gradient(135deg, #450a0a, #991b1b); border-radius: 8px; padding: 5px 10px; }
+        .st.tok-blacklisted .sl { color: #fff; } .st.tok-blacklisted .sv { color: #fff; font-size: 18px; }
         .st.dynamic-token { background: linear-gradient(135deg, #475569, #94a3b8); border-radius: 8px; padding: 5px 10px; }
         .st.dynamic-token .sl { color: #fff; }
         .st.dynamic-token .sv { color: #fff; font-size: 18px; }
@@ -738,8 +750,8 @@ function ModeratedPageInner() {
                     const tokens = a.allMutationTokens;
                     if (!tokens) return null;
                     return Object.entries(tokens).filter(([k, v]) => !known.has(k) && v > 0).map(([k, v]) => (
-                      <div key={k} className={`st ${k === "DarkMatter" ? "darkmatter" : "dynamic-token"}`}>
-                        <div className="sl">{k === "DarkMatter" ? "\u{1F311}" : "✨"} {k.toUpperCase()} TOKEN</div>
+                      <div key={k} className={`st ${({"DarkMatter":"darkmatter","Arctic":"tok-arctic","Aurora":"tok-aurora","Maple":"tok-maple","Frostbite":"tok-frostbite","Greatbloom":"tok-greatbloom","Blacklisted":"tok-blacklisted"} as Record<string,string>)[k] || "dynamic-token"}`}>
+                        <div className="sl">{({"DarkMatter":"\u{1F311}","Arctic":"\u{2744}\u{FE0F}","Aurora":"\u{1F30C}","Maple":"\u{1F341}","Frostbite":"\u{1F9CA}","Greatbloom":"\u{1F338}","Blacklisted":"\u{1F6AB}"} as Record<string,string>)[k] || "\u{2728}"} {k.toUpperCase()} TOKEN</div>
                         <div className="sv">{typeof v === 'number' ? v.toLocaleString("en-US") : v}</div>
                       </div>
                     ));
@@ -857,7 +869,7 @@ function ModeratedPageInner() {
                   return Object.entries(tokens).filter(([k, v]) => !known.has(k) && v > 0).map(([k, v]) => (
                     <div key={k} className="ms-card">
                       <div className="mslabel">{k.toUpperCase()} TOKEN</div>
-                      <div className="msval" style={{ color: k === "DarkMatter" ? "#6366f1" : "#94a3b8" }}>{fmtNum(v)}</div>
+                      <div className="msval" style={{ color: ({"DarkMatter":"#6366f1","Arctic":"#0ea5e9","Aurora":"#10b981","Maple":"#f59e0b","Frostbite":"#22d3ee","Greatbloom":"#d946ef","Blacklisted":"#ef4444"} as Record<string,string>)[k] || "#94a3b8" }}>{fmtNum(v)}</div>
                     </div>
                   ));
                 })()}

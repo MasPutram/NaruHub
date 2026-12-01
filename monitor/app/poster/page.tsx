@@ -949,7 +949,7 @@ function PosterPage() {
       const tokens = summary.allMutationTokens;
       if (!tokens) return [];
       return Object.entries(tokens).filter(([k, v]) => !known.has(k) && v > 0).map(([k, v]) => ({
-        label: `${k.toUpperCase()} TOKEN`, value: "× " + Math.round(v), accent: k === "DarkMatter" ? "darkmatter" as const : "dynamic" as const,
+        label: `${k.toUpperCase()} TOKEN`, value: "× " + Math.round(v), accent: ({"DarkMatter":"darkmatter","Arctic":"arctic","Aurora":"aurora","Maple":"maple","Frostbite":"frostbite","Greatbloom":"greatbloom","Blacklisted":"blacklisted"} as Record<string,string>)[k] || "dynamic",
       }));
     })(),
     { label: "TRAIL", value: summary.trail || "-", accent: "trail" },
@@ -1034,6 +1034,24 @@ function PosterPage() {
         .stat-cell.darkmatter-cell-stat { background: #eef2ff; border-color: #312e81; }
         .stat-cell.darkmatter-cell-stat .slabel { color: #312e81; }
         .stat-cell.darkmatter-cell-stat .sval { color: #1e1b4b; }
+        .stat-cell.arctic-cell-stat { background: #e0f2fe; border-color: #0ea5e9; }
+        .stat-cell.arctic-cell-stat .slabel { color: #0369a1; }
+        .stat-cell.arctic-cell-stat .sval { color: #0c4a6e; }
+        .stat-cell.aurora-cell-stat { background: #d1fae5; border-color: #10b981; }
+        .stat-cell.aurora-cell-stat .slabel { color: #047857; }
+        .stat-cell.aurora-cell-stat .sval { color: #064e3b; }
+        .stat-cell.maple-cell-stat { background: #fef3c7; border-color: #f59e0b; }
+        .stat-cell.maple-cell-stat .slabel { color: #b45309; }
+        .stat-cell.maple-cell-stat .sval { color: #78350f; }
+        .stat-cell.frostbite-cell-stat { background: #cffafe; border-color: #22d3ee; }
+        .stat-cell.frostbite-cell-stat .slabel { color: #0e7490; }
+        .stat-cell.frostbite-cell-stat .sval { color: #164e63; }
+        .stat-cell.greatbloom-cell-stat { background: #fae8ff; border-color: #d946ef; }
+        .stat-cell.greatbloom-cell-stat .slabel { color: #a21caf; }
+        .stat-cell.greatbloom-cell-stat .sval { color: #701a75; }
+        .stat-cell.blacklisted-cell-stat { background: #fee2e2; border-color: #ef4444; }
+        .stat-cell.blacklisted-cell-stat .slabel { color: #b91c1c; }
+        .stat-cell.blacklisted-cell-stat .sval { color: #450a0a; }
         .stat-cell.dynamic-cell-stat { background: #f1f5f9; border-color: #64748b; }
         .stat-cell.dynamic-cell-stat .slabel { color: #475569; }
         .stat-cell.dynamic-cell-stat .sval { color: #334155; }
