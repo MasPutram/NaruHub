@@ -173,11 +173,19 @@ function buildAccountDescription(summary: any, detail: any, opts?: { banServer?:
     lines.push(`• ${parts.join(" | ")}`);
   }
 
+  const TOKEN_NAMES: Record<string, string> = { Boss: "Fractured", Scrambled: "Scrambled", Nitro: "Nitro", Spectral: "Spectral", Alien: "Alien", Darkmatter: "Darkmatter", Maple: "Maple", Thunderous: "Thunderous", Greatbloom: "Greatbloom", Golden: "Golden", Silver: "Silver", Blacklisted: "Blacklisted", "Spirit Bloom": "Spirit Bloom" };
   const tokens: string[] = [];
-  if (summary.mutationToken) tokens.push(`Fractured x${summary.mutationToken}`);
-  if (summary.nitroToken) tokens.push(`Nitro x${summary.nitroToken}`);
-  if (summary.spectralToken) tokens.push(`Spectral x${summary.spectralToken}`);
-  if (summary.alienToken) tokens.push(`Alien x${summary.alienToken}`);
+  const amt = summary.allMutationTokens as Record<string, number> | null | undefined;
+  if (amt && typeof amt === "object") {
+    for (const [id, count] of Object.entries(amt)) {
+      if (count > 0) tokens.push(`${TOKEN_NAMES[id] || id} x${count}`);
+    }
+  } else {
+    if (summary.mutationToken) tokens.push(`Fractured x${summary.mutationToken}`);
+    if (summary.nitroToken) tokens.push(`Nitro x${summary.nitroToken}`);
+    if (summary.spectralToken) tokens.push(`Spectral x${summary.spectralToken}`);
+    if (summary.alienToken) tokens.push(`Alien x${summary.alienToken}`);
+  }
   if (tokens.length) lines.push(`• Tokens: ${tokens.join(" | ")}`);
   if (summary.trail) lines.push(`• Trail: ${summary.trail}`);
 
@@ -694,7 +702,8 @@ export default function EldoradoPage() {
     if (summary.speed != null) parts.push(`Speed ${fmtGameMoney(summary.speed).replace("$", "")}+`);
     if (summary.incomeAktif != null) parts.push(`Income Aktif ${fmtGameRate(summary.incomeAktif)}`);
     if (totalDivine > 0) parts.push(`${totalDivine} Divine`);
-    if (summary.mutationToken) parts.push("Token Mutation");
+    const hasTokens = (summary.allMutationTokens && typeof summary.allMutationTokens === "object" && Object.values(summary.allMutationTokens as Record<string, number>).some((v: number) => v > 0)) || summary.mutationToken;
+    if (hasTokens) parts.push("Token Mutation");
     parts.push("Fresh Account");
     if (opts?.banServer || opts?.warnAccount) {
       const flags: string[] = [];
