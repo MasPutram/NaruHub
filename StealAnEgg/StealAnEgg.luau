@@ -31,7 +31,7 @@ end
 ------------------------------------------------------------
 -- Key Gate
 ------------------------------------------------------------
-local VERSION = "v3.11.0"
+local VERSION = "v3.11.1"
 local SERVER_BASE_URL = "https://naruhub.my.id"
 local function redactKey(value)
 	value = tostring(value or "")
@@ -1813,12 +1813,16 @@ task.spawn(function()
 		return list
 	end
 
-	local function tryPlaceAll(positions, unplaced)
+	local function tryPlaceAll(positions, unplaced, divineOnly)
 		local gridIdx = 1
 		local rejectStreak = 0
 		local anyPlaced = false
 		for _, egg in ipairs(unplaced) do
-			if not autoPlaceEnabled then break end
+			if divineOnly then
+				if not autoPlaceDivineEnabled then break end
+			else
+				if not autoPlaceEnabled then break end
+			end
 			local placed = false
 			while gridIdx <= #positions do
 				local pos = positions[gridIdx]
@@ -1855,13 +1859,13 @@ task.spawn(function()
 			if #unplaced == 0 then return end
 			teleportToPlot(myPlot)
 			task.wait(1)
-			local ok = tryPlaceAll(buildGrid(), unplaced)
+			local ok = tryPlaceAll(buildGrid(), unplaced, divineOnly)
 			if not ok then
 				teleportToPlot(myPlot)
 				task.wait(2)
 				unplaced = getUnplaced(divineOnly)
 				if #unplaced > 0 then
-					tryPlaceAll(buildGrid(), unplaced)
+					tryPlaceAll(buildGrid(), unplaced, divineOnly)
 				end
 			end
 		end)
