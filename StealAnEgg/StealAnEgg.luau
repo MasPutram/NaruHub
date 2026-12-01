@@ -31,7 +31,7 @@ end
 ------------------------------------------------------------
 -- Key Gate
 ------------------------------------------------------------
-local VERSION = "v3.11.1"
+local VERSION = "v3.11.2"
 local SERVER_BASE_URL = "https://naruhub.my.id"
 local function redactKey(value)
 	value = tostring(value or "")
@@ -492,7 +492,7 @@ do
 		end
 	end
 
-	if Fluent.GUI then Fluent.GUI.DisplayOrder = -1000 end
+	if Fluent.GUI then Fluent.GUI.DisplayOrder = 999999 end
 
 	local lsg = Instance.new("ScreenGui")
 	lsg.Name = "StealAnEggLauncher"
