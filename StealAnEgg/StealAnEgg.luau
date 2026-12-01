@@ -31,7 +31,7 @@ end
 ------------------------------------------------------------
 -- Key Gate
 ------------------------------------------------------------
-local VERSION = "v3.11.2"
+local VERSION = "v3.11.3"
 local SERVER_BASE_URL = "https://naruhub.my.id"
 local function redactKey(value)
 	value = tostring(value or "")
@@ -282,7 +282,7 @@ task.spawn(function()
 		end
 	end
 
-	local PET_PARENT_NAMES = { PetHolders = true, Pets = true, ActivePets = true, PetRenders = true }
+	local PET_PARENT_NAMES = { PetHolders = true, Pets = true, ActivePets = true, PetRenders = true, ClientRenderedAssets = true }
 	local EGG_PARENT_NAMES = { PlacedEggRenders = true, GrowingEggs = true, EggRenders = true, PlacedEggs = true }
 
 	-- 1 + 2. Pets and growing eggs (hide contents inside these container folders)
