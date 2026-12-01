@@ -79,6 +79,11 @@ const DELIVERY_OPTIONS = [
   { value: "Day3", label: "3 hari" },
   { value: "Day7", label: "7 hari" },
 ];
+const ACCOUNT_DELIVERY_OPTIONS = [
+  { value: "Instant", label: "Instant (Auto)" },
+  { value: "Minute20", label: "20 min (Manual)" },
+  { value: "Day1", label: "1 hari (Manual)" },
+];
 
 const emptyItem = (type: "CustomItem" | "Account" = "CustomItem"): NewItem => ({
   title: "",
@@ -622,13 +627,15 @@ export default function EldoradoPage() {
       const isAccount = editData.isAccount;
       let payload: any;
       if (isAccount) {
+        const accDelivery = editData.deliveryTime || "Instant";
+        const isInstant = accDelivery === "Instant";
         payload = {
           action: "details",
           isAccount: true,
           details: {
             offerTitle: editData.title,
             description: editData.description || "",
-            guaranteedDeliveryTime: editData.deliveryTime || "Instant",
+            guaranteedDeliveryTime: accDelivery,
             hasOriginalEmail: false,
             pricing: {
               quantity: 1,
@@ -643,6 +650,22 @@ export default function EldoradoPage() {
             tradeEnvironmentId: null,
             offerAttributes: [],
           },
+          ...(isInstant ? {
+            accountDeliveryDetails: [{
+              id: null,
+              accountDetails: {
+                accountLogin: editData.accLogin || "",
+                accountPassword: editData.accPassword || "",
+              },
+              emailDetails: (editData.emailLogin || editData.emailProvider) ? {
+                providerUrl: editData.emailProvider || "",
+                login: editData.emailLogin || "",
+                password: editData.emailPassword || "",
+              } : null,
+              mfaDetails: null,
+              additionalInfo: null,
+            }],
+          } : {}),
         };
       } else {
         payload = {
@@ -1233,12 +1256,36 @@ export default function EldoradoPage() {
                                   <div className="edo-field">
                                     <label className="edo-label">Delivery</label>
                                     <select className="edo-select" value={editData.deliveryTime} onChange={(e) => setEditData({ ...editData, deliveryTime: e.target.value })}>
-                                      {DELIVERY_OPTIONS.map((opt) => (
+                                      {(editData.isAccount ? ACCOUNT_DELIVERY_OPTIONS : DELIVERY_OPTIONS).map((opt) => (
                                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                                       ))}
                                     </select>
                                   </div>
                                 </div>
+                                {editData.isAccount && editData.deliveryTime === "Instant" && (
+                                  <div className="edo-field-row">
+                                    <div className="edo-field">
+                                      <label className="edo-label">Account Login</label>
+                                      <input className="edo-input" placeholder="Username/email..." value={editData.accLogin || ""} onChange={(e) => setEditData({ ...editData, accLogin: e.target.value })} />
+                                    </div>
+                                    <div className="edo-field">
+                                      <label className="edo-label">Account Password</label>
+                                      <input className="edo-input" type="password" placeholder="Password..." value={editData.accPassword || ""} onChange={(e) => setEditData({ ...editData, accPassword: e.target.value })} />
+                                    </div>
+                                    <div className="edo-field">
+                                      <label className="edo-label">Email Provider</label>
+                                      <input className="edo-input" placeholder="mail.google.com..." value={editData.emailProvider || ""} onChange={(e) => setEditData({ ...editData, emailProvider: e.target.value })} />
+                                    </div>
+                                    <div className="edo-field">
+                                      <label className="edo-label">Email Login</label>
+                                      <input className="edo-input" placeholder="Email..." value={editData.emailLogin || ""} onChange={(e) => setEditData({ ...editData, emailLogin: e.target.value })} />
+                                    </div>
+                                    <div className="edo-field">
+                                      <label className="edo-label">Email Password</label>
+                                      <input className="edo-input" type="password" placeholder="Password..." value={editData.emailPassword || ""} onChange={(e) => setEditData({ ...editData, emailPassword: e.target.value })} />
+                                    </div>
+                                  </div>
+                                )}
                                 <div className="edo-field-row edo-estimates">
                                   <div className="edo-est">
                                     <span className="edo-est-label">Price IDR</span>
