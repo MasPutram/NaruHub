@@ -31,7 +31,7 @@ end
 ------------------------------------------------------------
 -- Key Gate
 ------------------------------------------------------------
-local VERSION = "v3.11.3"
+local VERSION = "v3.11.4"
 local SERVER_BASE_URL = "https://naruhub.my.id"
 local function redactKey(value)
 	value = tostring(value or "")
@@ -268,8 +268,8 @@ task.spawn(function()
 		end)
 	end
 
-	local function hideModelParts(model)
-		if isMine(model) then return end
+	local function hideModelParts(model, skipOwnerCheck)
+		if not skipOwnerCheck and isMine(model) then return end
 		for _, d in ipairs(model:GetDescendants()) do
 			if d:IsA("BasePart") then
 				hideBasePart(d)
@@ -286,20 +286,20 @@ task.spawn(function()
 	local EGG_PARENT_NAMES = { PlacedEggRenders = true, GrowingEggs = true, EggRenders = true, PlacedEggs = true }
 
 	-- 1 + 2. Pets and growing eggs (hide contents inside these container folders)
-	local function processContainer(container, kind)
+	local function processContainer(container, skipOwnerCheck)
 		if not container then return end
 		for _, item in ipairs(container:GetChildren()) do
-			hideModelParts(item)
+			hideModelParts(item, skipOwnerCheck)
 		end
 		container.ChildAdded:Connect(function(item)
 			task.wait(0.1)
-			hideModelParts(item)
+			hideModelParts(item, skipOwnerCheck)
 		end)
 	end
 
 	for _, child in ipairs(Workspace:GetChildren()) do
 		if PET_PARENT_NAMES[child.Name] or EGG_PARENT_NAMES[child.Name] then
-			processContainer(child)
+			processContainer(child, true)
 		end
 	end
 
