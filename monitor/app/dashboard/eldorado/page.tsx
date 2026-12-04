@@ -1667,7 +1667,10 @@ export default function EldoradoPage() {
                                 }}
                               >
                                 <option value="">— Pilih akun dari katalog —</option>
-                                {catalogAccounts.filter((acc: any) => !Object.values(accountMap).includes(acc.sourceAccount)).map((acc: any) => (
+                                {(() => {
+                                  const listedUsernames = new Set(offers.filter((o: any) => o.category === "Account").map((o: any) => accountMap[o.id]).filter(Boolean));
+                                  return catalogAccounts.filter((acc: any) => !listedUsernames.has(acc.sourceAccount));
+                                })().map((acc: any) => (
                                   <option key={acc.sourceAccount} value={acc.sourceAccount}>
                                     {acc.sourceAccount} — Speed {fmtGameMoney(acc.speed)} | Income {fmtGameRate(acc.incomeAktif)}
                                   </option>
