@@ -166,7 +166,7 @@ function buildAccountDescription(summary: any, detail: any, opts?: { originalSer
     lines.push(`• ${totalDivine} Divine (${divinePets.length} Pets, ${divineEggs.length} Eggs): ${divNames}${divinePets.length > 5 ? ", etc." : ""}`);
   }
 
-  const topPets = [...allPets].sort((a: any, b: any) => (b.rate || 0) - (a.rate || 0));
+  const topPets = [...allPets, ...growingEggs].sort((a: any, b: any) => (b.rate || 0) - (a.rate || 0));
   if (topPets.length > 0) {
     lines.push(`• Top Pet: ${topPets[0].name || topPets[0].category} ${fmtGameRate(topPets[0].rate)}`);
     if (topPets.length >= 3) {
@@ -748,7 +748,7 @@ export default function EldoradoPage() {
     const allPets = [...activePets, ...backpackPets.filter((p: any) => !p.uid || !activeUids.has(p.uid))];
     const backpackEggs = detail?.backpackEggs || [];
     const growingEggs = detail?.growingEggs || [];
-    const topPet = [...allPets].sort((a: any, b: any) => (b.rate || 0) - (a.rate || 0))[0];
+    const topPet = [...allPets, ...growingEggs].sort((a: any, b: any) => (b.rate || 0) - (a.rate || 0))[0];
     const divinePets = allPets.filter((p: any) => (p.rarity || "").toLowerCase() === "divine");
     const divineEggs = [...backpackEggs, ...growingEggs].filter((e: any) => (e.rarity || "").toLowerCase() === "divine");
     const totalDivine = divinePets.length + divineEggs.length;
