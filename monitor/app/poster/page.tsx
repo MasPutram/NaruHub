@@ -220,7 +220,6 @@ function petRarity(category: string, index: Record<string, string>): string | nu
   return m ? m[1] : null;
 }
 
-const DIVINE_RARITIES = new Set(["Divine", "Eternal"]);
 
 const RARITY_RANK: Record<string, number> = {
   divine: 0,
@@ -847,13 +846,7 @@ function PosterPage() {
   }
   const poolSorted = [...uniquePool].sort((a, b) => (b.rate || 0) - (a.rate || 0));
 
-  // Prioritas: pet rarity Divine/Eternal dengan rate >= 1B/s (paling gede
-  // di antaranya). Kalau ga ada, baru fallback ke rate tertinggi apapun
-  // rarity/mutasinya.
-  const divineHighRate = poolSorted
-    .filter((p) => DIVINE_RARITIES.has(petRarity(p.category, iconIdx) || "") && (p.rate || 0) >= HIGH_VALUE_THRESHOLD)
-    .sort((a, b) => (b.rate || 0) - (a.rate || 0));
-  let featured: Pet | null = divineHighRate[0] || poolSorted[0] || null;
+  let featured: Pet | null = poolSorted[0] || null;
   const featuredKey = featured ? petKey(featured) : null;
 
   const topPicks: Pet[] = [];
