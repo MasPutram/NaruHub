@@ -142,7 +142,10 @@ function fmtGameRate(v: number | null | undefined): string {
 function buildAccountDescription(summary: any, detail: any, opts?: { originalServer?: boolean; banServer?: boolean; warnAccount?: boolean }): string {
   const lines: string[] = [];
   lines.push("PRODUCT DETAILS:");
-  if (summary.speed != null) lines.push(`• Speed: ${fmtGameMoney(summary.speed).replace("$", "")}+ | Active Income: ${fmtGameRate(summary.incomeAktif)}`);
+  if (summary.speed != null) lines.push(`• Speed: ${fmtGameMoney(summary.speed).replace("$", "")}+`);
+  const hasGrowing = (detail?.growingEggs?.length || 0) > 0;
+  if (hasGrowing && summary.incomePotensi != null) lines.push(`• Potensial Income: ${fmtGameRate(summary.incomePotensi)}`);
+  if (summary.incomeAktif != null) lines.push(`• Active Income: ${fmtGameRate(summary.incomeAktif)}`);
   if (summary.money != null) lines.push(`• Cash: ${fmtGameMoney(summary.money)}`);
 
   const activePets = detail?.activePets || [];
@@ -192,7 +195,7 @@ function buildAccountDescription(summary: any, detail: any, opts?: { originalSer
     if (summary.spectralToken) tokens.push(`Spectral x${summary.spectralToken}`);
     if (summary.alienToken) tokens.push(`Alien x${summary.alienToken}`);
   }
-  if (tokens.length) lines.push(`• Tokens: ${tokens.join(" | ")}`);
+  if (tokens.length) lines.push(`• ${tokens.length} Tokens: ${tokens.join(" | ")}`);
   if (summary.trail) lines.push(`• Trail: ${summary.trail}`);
 
   lines.push("");
@@ -754,7 +757,12 @@ export default function EldoradoPage() {
     const parts: string[] = [prefix];
     if (topPet) parts.push(`Main Pet ${rarity} ${fmtGameRate(topPet.rate)}`);
     if (summary.speed != null) parts.push(`Speed ${fmtGameMoney(summary.speed).replace("$", "")}+`);
-    if (summary.incomeAktif != null) parts.push(`Income Aktif ${fmtGameRate(summary.incomeAktif)}`);
+    const hasGrowingEggs = (detail?.growingEggs?.length || 0) > 0;
+    if (hasGrowingEggs && summary.incomePotensi != null) {
+      parts.push(`Potensial Income ${fmtGameRate(summary.incomePotensi)}`);
+    } else if (summary.incomeAktif != null) {
+      parts.push(`Income Aktif ${fmtGameRate(summary.incomeAktif)}`);
+    }
     if (totalDivine > 0) parts.push(`${totalDivine} Divine`);
     let tokenTypeCount = 0;
     const amt = summary.allMutationTokens as Record<string, number> | null | undefined;
